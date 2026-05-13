@@ -941,7 +941,7 @@ def produce_feature_kmer_sample_logic(
     1. Labeling: K-mers are categorized as 'Clade', 'Lineage', or 'Misclassified'.
     2. Aggregation: 11 distinct ratios and confidence scores are calculated per species PER SAMPLE.
     3. Distributional Analysis: Weighted distances and depths are calculated.
-    4. Competition Profiling: Top 3 taxonomic competitors are identified per sample.
+    4. Competition Profiling: Top 5 taxonomic competitors are identified per sample.
 
     Args:
         input_pattern : Glob pattern for the ingested .kmers.parquet files.
@@ -1068,7 +1068,7 @@ def produce_feature_kmer_sample_logic(
     lineage_stats = calculate_weighted_stats(lineage_dist_lf, "relative_k_depth", "kmer_count", ["sample_id", "t_id"], "kmers_sample_lineage_relative_depth")
 
     # 6. Top Hits
-    click.secho("Phase 4/4: Identifying top 3 taxa for out-of-clade k-mer hits per sample...", fg="cyan", err=True)
+    click.secho("Phase 4/4: Identifying top 5 taxa for out-of-clade k-mer hits per sample...", fg="cyan", err=True)
     
     exclade_pooled = dist_lf.collect()
     misclassified_pooled = exclade_pooled.filter(~pl.col("is_in_lineage"))
@@ -1077,20 +1077,20 @@ def produce_feature_kmer_sample_logic(
         misclassified_pooled
         .group_by(["sample_id", "t_id"])
         .agg([
-            pl.col("kmer_tax_id").sort_by(["kmer_count", "kmer_tax_id"], descending=[True, False]).head(3).alias("kmers_sample_misclassified_top3_taxids"),
-            (pl.col("kmer_count").sort_by(["kmer_count", "kmer_tax_id"], descending=[True, False]).head(3) / pl.col("kmer_count").sum()).alias("kmers_sample_misclassified_top3_shares")
+            pl.col("kmer_tax_id").sort_by(["kmer_count", "kmer_tax_id"], descending=[True, False]).head(5).alias("kmers_sample_misclassified_top5_taxids"),
+            (pl.col("kmer_count").sort_by(["kmer_count", "kmer_tax_id"], descending=[True, False]).head(5) / pl.col("kmer_count").sum()).alias("kmers_sample_misclassified_top5_shares")
         ])
     ).join(
         exclade_pooled
         .group_by(["sample_id", "t_id"])
         .agg([
-            pl.col("kmer_tax_id").sort_by(["kmer_count", "kmer_tax_id"], descending=[True, False]).head(3).alias("kmers_sample_exclade_top3_taxids"),
-            (pl.col("kmer_count").sort_by(["kmer_count", "kmer_tax_id"], descending=[True, False]).head(3) / pl.col("kmer_count").sum()).alias("kmers_sample_exclade_top3_shares")
+            pl.col("kmer_tax_id").sort_by(["kmer_count", "kmer_tax_id"], descending=[True, False]).head(5).alias("kmers_sample_exclade_top5_taxids"),
+            (pl.col("kmer_count").sort_by(["kmer_count", "kmer_tax_id"], descending=[True, False]).head(5) / pl.col("kmer_count").sum()).alias("kmers_sample_exclade_top5_shares")
         ]), on=["sample_id", "t_id"], how="full", coalesce=True
     )
     
-    all_top_ids = top_hits["kmers_sample_misclassified_top3_taxids"].explode().drop_nulls().unique().to_list()
-    exclade_ids = top_hits["kmers_sample_exclade_top3_taxids"].explode().drop_nulls().unique().to_list()
+    all_top_ids = top_hits["kmers_sample_misclassified_top5_taxids"].explode().drop_nulls().unique().to_list()
+    exclade_ids = top_hits["kmers_sample_exclade_top5_taxids"].explode().drop_nulls().unique().to_list()
     all_top_ids = list(set(all_top_ids + exclade_ids))
     
     if all_top_ids:
@@ -1100,14 +1100,14 @@ def produce_feature_kmer_sample_logic(
         names_map = {}
     
     top_hits = top_hits.with_columns([
-        pl.col("kmers_sample_misclassified_top3_taxids").map_elements(
+        pl.col("kmers_sample_misclassified_top5_taxids").map_elements(
             lambda ids: [names_map.get(tid, "Unknown") for tid in ids] if ids is not None else None,
             return_dtype=pl.List(pl.String)
-        ).alias("kmers_sample_misclassified_top3_names"),
-        pl.col("kmers_sample_exclade_top3_taxids").map_elements(
+        ).alias("kmers_sample_misclassified_top5_names"),
+        pl.col("kmers_sample_exclade_top5_taxids").map_elements(
             lambda ids: [names_map.get(tid, "Unknown") for tid in ids] if ids is not None else None,
             return_dtype=pl.List(pl.String)
-        ).alias("kmers_sample_exclade_top3_names")
+        ).alias("kmers_sample_exclade_top5_names")
     ])
 
     # 7. Final Join & Save

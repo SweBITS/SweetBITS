@@ -321,14 +321,13 @@ def main():
             })
             
             def fmt_top(h_dict, total_sum):
-                sorted_h = sorted(h_dict.items(), key=lambda x: (x[1], -x[0]), reverse=True)[:3]
+                sorted_h = sorted(h_dict.items(), key=lambda x: (x[1], -x[0]), reverse=True)[:5]
                 shares = [round(c / total_sum, 4) for _, c in sorted_h]
                 shares_str = ";".join([str(x) if x != int(x) else str(int(x)) for x in shares])
                 return ";".join([str(k) for k, _ in sorted_h]), ";".join([tree.get_name(k) or "Unknown" for k, _ in sorted_h]), shares_str
-            
-            res['kmers_sample_misclassified_top3_taxids'], res['kmers_sample_misclassified_top3_names'], res['kmers_sample_misclassified_top3_shares'] = fmt_top(misc_hits, max(c['kmers_sample_misclassified_count'], 1))
-            res['kmers_sample_exclade_top3_taxids'], res['kmers_sample_exclade_top3_names'], res['kmers_sample_exclade_top3_shares'] = fmt_top(exc_hits, max(c.get('kmers_sample_exclade_count', 0), 1))
-            
+
+            res['kmers_sample_misclassified_top5_taxids'], res['kmers_sample_misclassified_top5_names'], res['kmers_sample_misclassified_top5_shares'] = fmt_top(misc_hits, max(c['kmers_sample_misclassified_count'], 1))
+            res['kmers_sample_exclade_top5_taxids'], res['kmers_sample_exclade_top5_names'], res['kmers_sample_exclade_top5_shares'] = fmt_top(exc_hits, max(c.get('kmers_sample_exclade_count', 0), 1))
             sample_truth.append(res)
             
     sample_truth.sort(key=lambda x: (x['sample_id'], x['t_id']))
