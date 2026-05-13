@@ -56,8 +56,6 @@ These features provide proportions normalized by either **Classified** k-mers or
 - **`kmers_global_supportingVStotal_ratio`**: Proportion of all k-mers hitting Clade + Lineage.
 
 **Internal Exclade Ratios:**
-- **`kmers_global_rootVSexclade_ratio`**: Proportion of off-target hits that were pushed to the root.
-- **`kmers_global_lineageVSexclade_ratio`**: Proportion of off-target hits that hit the lineage.
 - **`kmers_global_excladeVStotal_ratio`**: Proportion of all k-mers hitting anything outside the clade.
 
 #### C. Taxonomic Distance & Depth (Weighted Stats)

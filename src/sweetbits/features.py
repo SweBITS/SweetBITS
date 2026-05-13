@@ -149,7 +149,7 @@ def produce_feature_kmer_global_logic(
     This engine operates in four distinct phases:
     1. Labeling: Every k-mer hit is categorized as 'Clade', 'Lineage', or 'Misclassified' 
        using a Nested Set Model for O(1) taxonomic checks.
-    2. Aggregation: 14 distinct ratios and confidence scores are calculated for 
+    2. Aggregation: 11 distinct ratios and confidence scores are calculated for 
        every species rank taxon.
     3. Distributional Analysis: Weighted distances and depths are calculated to 
        quantify the "biological closeness" of off-target noise.
@@ -258,9 +258,6 @@ def produce_feature_kmer_global_logic(
             safe_div(pl.col("kmers_global_misclassified_count"), pl.col("kmers_global_total_count")).alias("kmers_global_misclassifiedVStotal_ratio"),
             safe_div(pl.col("kmers_global_exclade_count"), pl.col("kmers_global_total_count")).alias("kmers_global_excladeVStotal_ratio"),
             safe_div((pl.col("kmers_global_clade_count") + pl.col("kmers_global_lineage_count")), pl.col("kmers_global_total_count")).alias("kmers_global_supportingVStotal_ratio"),
-            
-            safe_div(pl.col("kmers_global_root_count"), pl.col("kmers_global_exclade_count")).alias("kmers_global_rootVSexclade_ratio"),
-            safe_div(pl.col("kmers_global_lineage_count"), pl.col("kmers_global_exclade_count")).alias("kmers_global_lineageVSexclade_ratio"),
         ])
     )
 
@@ -379,9 +376,7 @@ def produce_feature_kmer_global_logic(
         "kmers_global_rootVStotal_ratio",
         "kmers_global_misclassifiedVStotal_ratio",
         "kmers_global_excladeVStotal_ratio",
-        "kmers_global_supportingVStotal_ratio",
-        "kmers_global_rootVSexclade_ratio",
-        "kmers_global_lineageVSexclade_ratio"
+        "kmers_global_supportingVStotal_ratio"
     ]
     
     final_df = (
@@ -944,7 +939,7 @@ def produce_feature_kmer_sample_logic(
 
     This engine operates in four phases (mirroring the global engine):
     1. Labeling: K-mers are categorized as 'Clade', 'Lineage', or 'Misclassified'.
-    2. Aggregation: 13 distinct ratios and confidence scores are calculated per species PER SAMPLE.
+    2. Aggregation: 11 distinct ratios and confidence scores are calculated per species PER SAMPLE.
     3. Distributional Analysis: Weighted distances and depths are calculated.
     4. Competition Profiling: Top 3 taxonomic competitors are identified per sample.
 
@@ -1035,12 +1030,8 @@ def produce_feature_kmer_sample_logic(
             safe_div(pl.col("kmers_sample_misclassified_count"), pl.col("kmers_sample_total_count")).alias("kmers_sample_misclassifiedVStotal_ratio"),
             safe_div((pl.col("kmers_sample_clade_count") + pl.col("kmers_sample_lineage_count")), pl.col("kmers_sample_total_count")).alias("kmers_sample_supportingVStotal_ratio"),
             safe_div(pl.col("kmers_sample_exclade_count"), pl.col("kmers_sample_total_count")).alias("kmers_sample_excladeVStotal_ratio"),
-
-            safe_div(pl.col("kmers_sample_root_count"), pl.col("kmers_sample_exclade_count")).alias("kmers_sample_rootVSexclade_ratio"),
-            safe_div(pl.col("kmers_sample_lineage_count"), pl.col("kmers_sample_exclade_count")).alias("kmers_sample_lineageVSexclade_ratio"),
-        ])
-    )
-
+            ])
+            )
     # 5. Calculate Weighted Distance/Depth Stats
     click.secho("Phase 3/4: Analyzing taxonomic distance distribution per sample...", fg="cyan", err=True)
     
@@ -1143,9 +1134,7 @@ def produce_feature_kmer_sample_logic(
         "kmers_sample_rootVStotal_ratio",
         "kmers_sample_misclassifiedVStotal_ratio",
         "kmers_sample_excladeVStotal_ratio",
-        "kmers_sample_supportingVStotal_ratio",
-        "kmers_sample_rootVSexclade_ratio",
-        "kmers_sample_lineageVSexclade_ratio"
+        "kmers_sample_supportingVStotal_ratio"
     ]
     
     final_df = (
@@ -1243,9 +1232,7 @@ def produce_feature_kmer_stability_logic(
         "kmers_sample_rootVStotal_ratio",
         "kmers_sample_misclassifiedVStotal_ratio",
         "kmers_sample_excladeVStotal_ratio",
-        "kmers_sample_supportingVStotal_ratio",
-        "kmers_sample_rootVSexclade_ratio",
-        "kmers_sample_lineageVSexclade_ratio"
+        "kmers_sample_supportingVStotal_ratio"
     ]
 
     base_agg = [
