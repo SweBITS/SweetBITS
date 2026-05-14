@@ -2,18 +2,13 @@
 
 This guide provides practical examples for the SweetBITS command-line tools.
 
-**Overwrite Protection:** All tools that generate output files will refuse to overwrite an existing file unless the `--overwrite` flag is provided.
-
 ## 1. Merging Kraken Reports (`collect kraken reports`)
 
-Merge multiple `.report` files from a directory into a single optimized Parquet file.
+Merge multiple `.report` files from a given input directory into a single Parquet file. The produced file is a <REPORT_PARQUET> file.
 
 ```bash
 # Basic usage
 sweetbits collect kraken reports /path/to/reports --output merged_reports.parquet
-
-# Overwrite an existing output file
-sweetbits collect kraken reports /path/to/reports --output existing.parquet --overwrite
 
 # Recursive search with specific pattern
 sweetbits collect kraken reports /path/to/data --output results.parquet --recursive --include "*.kraken.report"
@@ -21,7 +16,40 @@ sweetbits collect kraken reports /path/to/data --output results.parquet --recurs
 
 ## 2. Generating Abundance Tables (`produce table`)
 
-Create a wide-format matrix from merged reports. All modes now require the JolTax taxonomy for dynamic clade calculation and recursive filtering.
+Create a wide-format table from merged reports. Three modes are available:
+
+- **`taxon`**: Direct assignments only. Only reads classified directly to a specific taxon are included.
+- **`clade`**: Cumulative clade counts. Includes all reads classified to the taxon OR any of its descendants. This provides the total signal for a branch of the tree.
+- **`canonical`**: Standardised remainders. Reads classified to non-canonical ranks (subspecies, subtribe, etc.) are "bubbled up" to their nearest canonical ancestor (NCA). This ensures every read is counted exactly once at a standard rank (see details below).
+
+### Understanding Canonical Mode (Canonical Read Counts)
+
+**TLDR**: Canonical mode applies a "bubble up" standardisation algorithm. It moves reads classified to nodes that are not of a "canonical" rank (Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species) up to their Nearest Canonical rank Ancestor (NCA).
+
+**Why Canonical mode?**
+The taxonomy describing the tree of life can be seen as a hierarchical tree made up of a root node, intermediate nodes, and leaf nodes. Each node is of a different *rank* - for example phylum, subphylum, genus, subgenus, species, etc - or even of rank *"no rank"*. Not all ranks exist in all parts of the tree of life either, for example, many flowering plant lineages lack a formal Class and instead use unranked clades, while most vertebrate families skip the Subgenus rank entirely. Kraken 2 classifies reads to all nodes in the taxonomy, whichever happens to be the lowest common ancestor (LCA) of the read's minimizers - meaning a lot of reads are classified to non-canonical ranks. Canonical mode standardises this output into a clean, predictable hierarchy.
+
+**The Minimizer Problem**
+If identical reference sequences are found in two different species within the same genus, Kraken 2 moves the minimizers for that sequence up to the genus node. Therefore, the more sequenced species a genus has, the less unique information exists at the species level, causing more reads to be classified at the genus level.
+
+This means that for some genera, the bulk of the signal will not be resolved to the species level. By standardizing the reads to the canonical ranks we can for these genera:
+1. Follow the robust genus-level signal across time, rather than relying on poor species signals.
+2. Potentially extract these genus-level reads later and map them to reference genomes for more reliable species-level signals.
+
+**Compositional Integrity**
+When performing Compositional Data Analysis (e.g., CLR transformations), we hypothesize that it is better to keep as many distinct components (taxa) as possible rather than dumping everything not classified to the species level into a giant "unclassified" bucket. However, to maintain mathematical integrity, **we must never double count a read**. The canonical mode algorithm ensures this. 
+
+In canonical mode, any read classified between two canonical nodes is moved up to the ancestor of the two. For example, a read classified to a "subgenus" (below genus, above species) is counted as being classified to the genus instead. This ensures every read is associated with exactly one canonical taxon, preserving the full composition of the sample.
+
+**Canonical Ranks Used in SweetBITS:**
+- Domain
+- Kingdom
+- Phylum
+- Class
+- Order
+- Family
+- Genus
+- Species
 
 ```bash
 # Default (Clade mode, SWEBITS period grouping)
