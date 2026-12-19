@@ -87,19 +87,19 @@ def parse_sample_id(sample_id: str) -> Dict[str, Any]:
         - site      : 'Kiruna' or 'Ljungbyhed'
         - year      : int
         - week      : int
-        - suffix    : str (the 1-3 digit ZZZ part)
+        - suffix    : str (numeric sample ID suffix)
         - sample_id : original sample ID
     
     Raises:
         ValueError  : If the sample_id format is invalid or week is out of range.
     """
-    pattern = r"^(Ki|Lj)[-_](\d{4})[-_](\d{1,2})[-_](\d{1,3})$"
+    pattern = r"^(Ki|Lj)[-_](\d{4})[-_](\d{1,2})[-_](\d+)$"
     match = re.match(pattern, sample_id)
     
     if not match:
         raise ValueError(
             f"Invalid sample ID format: '{sample_id}'. "
-            "Expected 'Ki-YYYY_WW_ZZZ' or 'Lj-YYYY_WW_ZZZ' with numeric components (1-3 digit suffix)."
+            "Expected 'Ki-YYYY_WW_ID' or 'Lj-YYYY_WW_ID' with numeric components."
         )
     
     site_code, year_str, week_str, suffix = match.groups()

@@ -47,9 +47,21 @@ def test_parse_sample_id_hyphen_separators():
     assert result["week"] == 1
     assert result["suffix"] == "001"
 
+def test_parse_sample_id_four_digit_suffix():
+    result = parse_sample_id("Ki_2010_23_1149")
+    assert result["site"] == "Kiruna"
+    assert result["year"] == 2010
+    assert result["week"] == 23
+    assert result["suffix"] == "1149"
+
+    result2 = parse_sample_id("Ki-2023_40_1013")
+    assert result2["year"] == 2023
+    assert result2["week"] == 40
+    assert result2["suffix"] == "1013"
+
 def test_parse_sample_id_invalid():
     with pytest.raises(ValueError, match="Invalid sample ID format"):
-        parse_sample_id("Ki-1974_02_ABCD") # 4-digit suffix (too long)
+        parse_sample_id("Ki-1974_02_ABCD") # Non-numeric suffix
     
     with pytest.raises(ValueError, match="Invalid sample ID format"):
         parse_sample_id("XX-2022_01_001") # Invalid site
