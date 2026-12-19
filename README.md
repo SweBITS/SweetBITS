@@ -4,7 +4,7 @@
 
 Command-line tools developed for use in the SweBITS project.
 
-See `USAGE.md` for practical examples, and `GEMINI.md` for detailed technical specifications and architecture.
+See `USAGE.md` for practical examples, `FEATURES_EXPLAINED.md` for a deep dive into the taxonomic validation features, and `GEMINI.md` for detailed technical specifications and architecture.
 
 ## Installation
 

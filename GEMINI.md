@@ -330,7 +330,7 @@ Instead of embedding metadata in the Parquet header, SweetBITS uses a Strict Mod
 
 ### Agent Workflow (TDD)
 1. **Test-Driven Development:** Write `pytest` cases *before* implementing the logic.
-2. **Documentation Sync:** After each tool implementation, evaluate if `README.md`, `USAGE.md`, and `GEMINI.md` require updates. Keep the AI and human context perfectly aligned.
+2. **Documentation Sync:** After each tool implementation, evaluate if `README.md`, `USAGE.md`, `FEATURES.md`, `FEATURES_EXPLAINED.md`, and `GEMINI.md` require updates. Keep the AI and human context perfectly aligned.
 3. **Clarification:** Whenever an ambiguity is resolved, update this `GEMINI.md` file immediately to solidify the decision.
 
 ### Generalization Requirement
@@ -379,3 +379,4 @@ Instead of embedding metadata in the Parquet header, SweetBITS uses a Strict Mod
 18. [ ] Implement peak memory reporting for Windows (currently Unix-only).
 19. [ ] Future: `coda` command suite for Compositional Data Analysis.
 20. [x] **Bugfix:** Update `calculate_canonical_remainders` in `canonical.py` to not hardcode `global_root_idx = 0` and safeguard `parent_indices = tree.parents[active_canonical_subset]` against `-1` to prevent silent indexing bugs if the tree root changes.
+21. [ ] **Research:** Evaluate if k-mer feature set can be streamlined to a non-redundant core (`cladeVStotal`, `lineageVStotal`, `misclassifiedVStotal`) while maintaining GBM model performance.

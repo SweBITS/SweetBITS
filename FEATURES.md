@@ -2,6 +2,8 @@
 
 The `feature` subcommand group provides specialized statistical engines for extracting taxonomic classification quality features. These features are designed to validate taxonomic presence and differentiate between true biological signals and false positives (e.g., contamination, database bias).
 
+**For a detailed explanation of the k-mer logic, evidence hierarchy, and mathematical definitions, see [FEATURES_EXPLAINED.md](FEATURES_EXPLAINED.md).**
+
 The generated features are typically output as a table indexed by `t_id`, which can then be joined to any SweetBITS abundance table using the `sweetbits annotate --metadata` command.
 
 ---
