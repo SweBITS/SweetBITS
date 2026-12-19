@@ -363,6 +363,7 @@ def produce_feature_kmer_global_logic(
         "kmers_global_clade_count",
         "kmers_global_exclade_count",
         "kmers_global_lineage_count",
+        "kmers_global_misclassified_count",
         "kmers_global_root_count"
     ]
     ratio_cols = [
@@ -1121,6 +1122,7 @@ def produce_feature_kmer_sample_logic(
         "kmers_sample_clade_count",
         "kmers_sample_exclade_count",
         "kmers_sample_lineage_count",
+        "kmers_sample_misclassified_count",
         "kmers_sample_root_count"
     ]
     ratio_cols = [
